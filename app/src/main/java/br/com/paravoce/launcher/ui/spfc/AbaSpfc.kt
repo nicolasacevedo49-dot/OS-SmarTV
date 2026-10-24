@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -56,11 +57,13 @@ fun AbaSpfc(
     estado: EstadoJogos,
     focoDestaque: FocusRequester,
     onJogo: (JogoNaTela) -> Unit,
+    focoAbas: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
     val jogos = (estado as? EstadoJogos.Pronto)?.jogos.orEmpty()
     val carregando = estado is EstadoJogos.Carregando
-    Row(modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(ESPACO)) {
+    // Cima, a partir de qualquer card, vai para as abas (e não para os botões do topo).
+    Row(modifier.fillMaxSize().focusProperties { up = focoAbas }, horizontalArrangement = Arrangement.spacedBy(ESPACO)) {
         Column(Modifier.weight(1f).fillMaxHeight()) {
             val destaque = jogos.getOrNull(0)
             SuperficieFocavel(

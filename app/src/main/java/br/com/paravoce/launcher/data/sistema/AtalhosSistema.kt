@@ -22,13 +22,15 @@ class AtalhosSistema(private val context: Context) {
         Intent(ACAO_ENTRADAS),
     )
 
+    // CLEAR_TASK: sem isso o Android traz de volta a última tela aberta no app Configurações
+    // (visto na TV: abria "Status" em vez da tela principal).
     fun abrirRede(): Boolean = tentar(
-        Intent(Settings.ACTION_WIFI_SETTINGS),
-        Intent(Settings.ACTION_WIRELESS_SETTINGS),
-        Intent(Settings.ACTION_SETTINGS),
+        Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        Intent(Settings.ACTION_WIRELESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK),
     )
 
-    fun abrirConfiguracoes(): Boolean = tentar(Intent(Settings.ACTION_SETTINGS))
+    fun abrirConfiguracoes(): Boolean = tentar(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK))
 
     private fun umUnicoHandler(intent: Intent): Boolean =
         context.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)

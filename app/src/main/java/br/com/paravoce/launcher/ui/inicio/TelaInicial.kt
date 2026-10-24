@@ -39,6 +39,9 @@ fun TelaInicial(vm: InicioViewModel, ehLauncherPadrao: () -> Boolean, sair: () -
     val editando by vm.editandoFavoritos.collectAsStateWithLifecycle()
     val focoDestaque = remember { FocusRequester() }
     val focoLapis = remember { FocusRequester() }
+    // Um requester por aba: "cima" a partir do conteúdo vai direto para a aba selecionada.
+    val focoAbas = remember { Aba.entries.associateWith { FocusRequester() } }
+    val focoAbaAtual = focoAbas.getValue(aba)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val contexto = LocalContext.current
 
@@ -91,13 +94,14 @@ fun TelaInicial(vm: InicioViewModel, ehLauncherPadrao: () -> Boolean, sair: () -
                 onRede = vm::abrirRede,
                 onConfiguracoes = vm::abrirConfiguracoes,
                 status = if (aba == Aba.SPFC) textoStatus(jogos) else null,
+                focoAbas = focoAbas,
             )
             Box(Modifier.weight(1f).fillMaxWidth().padding(top = 16.dp, bottom = 18.dp)) {
                 when (aba) {
-                    Aba.SPFC -> AbaSpfc(jogos, focoDestaque, vm::abrirJogo)
+                    Aba.SPFC -> AbaSpfc(jogos, focoDestaque, vm::abrirJogo, focoAbaAtual)
                     Aba.EXPLORAR -> {
                         val apps by vm.apps.collectAsStateWithLifecycle()
-                        AbaExplorar(apps, vm::abrirApp)
+                        AbaExplorar(apps, vm::abrirApp, focoAbaAtual)
                     }
                     Aba.FILMES -> EstadoVazio("Filmes em alta no Brasil", "Em breve.")
                     Aba.SERIES -> EstadoVazio("Séries em alta no Brasil", "Em breve.")

@@ -14,6 +14,7 @@ object Formatacao {
     )
     private val DIA_MES = DateTimeFormatter.ofPattern("dd/MM")
     private val HORA = DateTimeFormatter.ofPattern("HH:mm")
+    private const val ESPACO_INSEPARAVEL = ' '
 
     /** "sáb., 24/10" */
     fun data(epochMs: Long): String {
@@ -24,6 +25,8 @@ object Formatacao {
     /** "16:30" */
     fun hora(epochMs: Long): String = Instant.ofEpochMilli(epochMs).atZone(FUSO_SP).format(HORA)
 
+    /** "Premiere, Globo, Ge TV" — cada nome fica inteiro na mesma linha ("Ge TV" não quebra). */
     fun canais(canais: List<String>): String =
-        if (canais.isEmpty()) "Transmissão a confirmar" else canais.joinToString(", ")
+        if (canais.isEmpty()) "Transmissão a confirmar"
+        else canais.joinToString(", ") { it.trim().replace(' ', ESPACO_INSEPARAVEL) }
 }

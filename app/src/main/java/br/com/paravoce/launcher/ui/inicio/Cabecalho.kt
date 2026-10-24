@@ -48,6 +48,7 @@ fun Cabecalho(
     onRede: () -> Unit,
     onConfiguracoes: () -> Unit,
     status: String?,
+    focoAbas: Map<Aba, FocusRequester>,
 ) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -66,7 +67,7 @@ fun Cabecalho(
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Abas(aba, onAba)
+            Abas(aba, onAba, focoAbas)
             Spacer(Modifier.weight(1f))
             if (status != null) {
                 Text(status, style = Textos.Pequeno, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 420.dp))
@@ -78,9 +79,9 @@ fun Cabecalho(
 /** Chips das abas. Ao subir para esta linha o foco cai na aba selecionada; focar uma aba já a seleciona. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun Abas(aba: Aba, onAba: (Aba) -> Unit) {
-    val requesters = remember { Aba.entries.associateWith { FocusRequester() } }
+private fun Abas(aba: Aba, onAba: (Aba) -> Unit, requesters: Map<Aba, FocusRequester>) {
     Row(
+        // Entrando nesta linha pela navegação, o foco cai na aba selecionada.
         Modifier.focusRestorer(requesters.getValue(aba)),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {

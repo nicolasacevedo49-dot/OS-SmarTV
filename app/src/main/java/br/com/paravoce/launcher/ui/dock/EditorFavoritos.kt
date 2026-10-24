@@ -16,10 +16,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed as itemsIndexedGrade
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,7 +53,8 @@ import kotlinx.coroutines.android.awaitFrame
 
 /**
  * Tela de edição do dock. OK num favorito seleciona; aparecem as ações mover/remover.
- * OK num app de baixo adiciona ao fim do dock. Voltar desmarca ou sai.
+ * Embaixo ficam todos os apps: OK põe no fim do dock ou tira (o item não some da grade,
+ * então o foco nunca se perde). Voltar desmarca ou sai.
  * Cada mudança é salva na hora (DataStore).
  */
 @Composable
@@ -68,10 +70,7 @@ fun EditorFavoritos(
     var selecionado by remember { mutableStateOf<String?>(null) }
     val focoInicial = remember { FocusRequester() }
     val focoAcoes = remember { FocusRequester() }
-    val disponiveis = remember(favoritos, todos) {
-        val noDock = favoritos.map { it.pacote }.toSet()
-        todos.filter { it.pacote !in noDock }
-    }
+    val noDock = remember(favoritos) { favoritos.map { it.pacote }.toSet() }
     val appSelecionado = favoritos.firstOrNull { it.pacote == selecionado }
 
     BackHandler {
@@ -96,7 +95,7 @@ fun EditorFavoritos(
                 Column(Modifier.weight(1f)) {
                     Text("Editar favoritos", style = Textos.Titulo.copy(fontSize = 28.sp))
                     Text(
-                        "OK num favorito para mover ou remover · OK num app abaixo para adicionar · Voltar para sair",
+                        "OK num favorito para mover ou remover · OK num app abaixo para pôr ou tirar do dock · Voltar para sair",
                         style = Textos.LegendaSub,
                     )
                 }
@@ -141,10 +140,7 @@ fun EditorFavoritos(
                 }
             }
 
-            Text("Adicionar ao dock", style = Textos.LegendaTitulo)
-            if (disponiveis.isEmpty()) {
-                Text("Todos os apps já estão no dock.", style = Textos.LegendaSub, modifier = Modifier.padding(top = 8.dp))
-            }
+            Text("Todos os apps (✓ = no dock)", style = Textos.LegendaTitulo)
             LazyVerticalGrid(
                 columns = GridCells.Fixed(7),
                 modifier = Modifier.fillMaxWidth().weight(1f),
@@ -152,20 +148,29 @@ fun EditorFavoritos(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(disponiveis, key = { it.pacote }) { app ->
+                itemsIndexedGrade(todos, key = { _, app -> app.pacote }) { i, app ->
+                    val estaNoDock = app.pacote in noDock
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         SuperficieFocavel(
-                            onClick = { onAdicionar(app) },
+                            onClick = { if (estaNoDock) onRemover(app) else onAdicionar(app) },
                             shape = Formas.Tile,
-                            modifier = if (favoritos.isEmpty() && app == disponiveis.first()) Modifier.focusRequester(focoInicial) else Modifier,
+                            modifier = if (favoritos.isEmpty() && i == 0) Modifier.focusRequester(focoInicial) else Modifier,
                         ) {
                             ImagemDoApp(app, LARGURA_TILE, ALTURA_TILE, Modifier.clip(Formas.Tile))
+                            if (estaNoDock) SeloNoDock(Modifier.align(Alignment.TopEnd).padding(4.dp))
                         }
                         Text(app.nome, style = Textos.Pequeno, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SeloNoDock(modifier: Modifier = Modifier) {
+    Box(modifier.size(20.dp).background(Cores.Texto, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(Icones.Concluir, contentDescription = "No dock", tint = Cores.TextoChipSelecionado, modifier = Modifier.size(14.dp))
     }
 }
 
