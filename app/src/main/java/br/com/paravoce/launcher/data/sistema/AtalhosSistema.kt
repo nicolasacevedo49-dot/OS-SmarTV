@@ -1,0 +1,55 @@
+package br.com.paravoce.launcher.data.sistema
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.Settings
+import android.util.Log
+
+/** Atalhos do topo da tela: Entradas (HDMI), rede e configurações. */
+class AtalhosSistema(private val context: Context) {
+
+    /**
+     * Seletor de fontes. Na TCL deste projeto quem responde é com.tcl.sourcemananger
+     * (sim, com "nn"). Chamamos ele explicitamente porque o launcher Google também
+     * responde a VIEW_INPUTS e, se os dois estiverem ativos, o Android mostraria um "abrir com".
+     */
+    fun abrirEntradas(): Boolean = tentar(
+        Intent(ACAO_ENTRADAS).setComponent(ComponentName("com.tcl.sourcemananger", "com.tcl.sourcemanager.MainActivity")),
+        Intent(ACAO_ENTRADAS).takeIf { umUnicoHandler(it) },
+        Intent(ACAO_ENTRADAS).setComponent(ComponentName("com.google.android.tvlauncher", "com.google.android.tvlauncher.inputs.InputsPanelActivity")),
+        Intent(ACAO_ENTRADAS),
+    )
+
+    fun abrirRede(): Boolean = tentar(
+        Intent(Settings.ACTION_WIFI_SETTINGS),
+        Intent(Settings.ACTION_WIRELESS_SETTINGS),
+        Intent(Settings.ACTION_SETTINGS),
+    )
+
+    fun abrirConfiguracoes(): Boolean = tentar(Intent(Settings.ACTION_SETTINGS))
+
+    private fun umUnicoHandler(intent: Intent): Boolean =
+        context.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+            .count { it.activityInfo.packageName != context.packageName } == 1
+
+    private fun tentar(vararg intents: Intent?): Boolean {
+        for (intent in intents.filterNotNull()) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (intent.resolveActivity(context.packageManager) == null) continue
+            try {
+                context.startActivity(intent)
+                return true
+            } catch (e: Exception) {
+                Log.w(TAG, "Falhou ${intent.action} ${intent.component}: ${e.javaClass.simpleName}")
+            }
+        }
+        return false
+    }
+
+    private companion object {
+        const val TAG = "ParaVoce/Atalhos"
+        const val ACAO_ENTRADAS = "com.android.tv.action.VIEW_INPUTS"
+    }
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mesma cor do fundo da tela: evita flash ao abrir (sem splash). -->
+    <color name="fundo">#FF111724</color>
+</resources>

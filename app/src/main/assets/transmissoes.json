@@ -1,0 +1,9 @@
+{
+  "_como_editar": "Um item por jogo. data = AAAA-MM-DD no horário de Brasília; adversario = nome do outro time (com ou sem acento); canais = como devem aparecer na tela. Jogo sem item aparece como 'Transmissão a confirmar'. Depois de editar, gere e instale o app de novo (ver README).",
+  "_atencao": "Os três itens abaixo foram copiados da imagem de referência (referencia/design.jpeg). Confira antes de confiar neles.",
+  "jogos": [
+    { "data": "2026-10-24", "adversario": "Mirassol", "canais": ["Premiere", "Globo", "Globoplay"] },
+    { "data": "2026-10-28", "adversario": "Bahia", "canais": ["Premiere", "Globo", "Globoplay", "Ge TV"] },
+    { "data": "2026-11-04", "adversario": "Corinthians", "canais": ["Premiere", "Globo", "Globoplay", "Ge TV"] }
+  ]
+}

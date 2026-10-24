@@ -1,0 +1,28 @@
+# Segredos e dados do aparelho — nunca versionar
+local.properties
+*.jks
+*.keystore
+keystore.properties
+backups/
+
+# Gradle / Android Studio
+.gradle/
+build/
+*/build/
+.idea/
+*.iml
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+# releases/*.apk também fica fora: o APK embute a chave da API (BuildConfig)
+*.aab
+output-metadata.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Keystore de assinatura (gerado localmente, ver README)
+keystore/

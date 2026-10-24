@@ -1,0 +1,127 @@
+package br.com.paravoce.launcher.ui.inicio
+
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import br.com.paravoce.launcher.data.jogos.OrigemJogos
+import br.com.paravoce.launcher.ui.dock.Dock
+import br.com.paravoce.launcher.ui.dock.EditorFavoritos
+import br.com.paravoce.launcher.ui.explorar.AbaExplorar
+import br.com.paravoce.launcher.ui.spfc.AbaSpfc
+import br.com.paravoce.launcher.ui.spfc.Formatacao
+import br.com.paravoce.launcher.ui.tema.Gradientes
+import kotlinx.coroutines.android.awaitFrame
+
+@Composable
+fun TelaInicial(vm: InicioViewModel, ehLauncherPadrao: () -> Boolean, sair: () -> Unit) {
+    val aba by vm.aba.collectAsStateWithLifecycle()
+    val jogos by vm.jogos.collectAsStateWithLifecycle()
+    val favoritos by vm.favoritos.collectAsStateWithLifecycle()
+    val editando by vm.editandoFavoritos.collectAsStateWithLifecycle()
+    val focoDestaque = remember { FocusRequester() }
+    val focoLapis = remember { FocusRequester() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val contexto = LocalContext.current
+
+    // Jogos só são atualizados com a tela visível: nada roda em segundo plano.
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.manterJogosAtualizados() }
+    }
+    LaunchedEffect(Unit) {
+        vm.mensagens.collect { Toast.makeText(contexto, it, Toast.LENGTH_SHORT).show() }
+    }
+    // Foco inicial no card de destaque; e de novo sempre que o botão Home é apertado.
+    LaunchedEffect(Unit) { pedirFoco(focoDestaque) }
+    LaunchedEffect(Unit) { vm.voltarAoInicio.collect { pedirFoco(focoDestaque) } }
+    var estavaEditando by remember { mutableStateOf(false) }
+    LaunchedEffect(editando) {
+        if (!editando && estavaEditando) pedirFoco(focoLapis)
+        estavaEditando = editando
+    }
+
+    BackHandler {
+        when {
+            editando -> vm.editarFavoritos(false)
+            aba != Aba.SPFC -> vm.irParaInicio()
+            ehLauncherPadrao() -> Unit // launcher não "fecha" com Voltar
+            else -> sair()
+        }
+    }
+
+    if (editando) {
+        val apps by vm.apps.collectAsStateWithLifecycle()
+        EditorFavoritos(
+            favoritos = favoritos,
+            todos = apps,
+            onAdicionar = vm::adicionarFavorito,
+            onRemover = vm::removerFavorito,
+            onMover = vm::moverFavorito,
+            onRestaurarPadrao = vm::restaurarFavoritosPadrao,
+            onFechar = { vm.editarFavoritos(false) },
+        )
+        return
+    }
+
+    Box(Modifier.fillMaxSize().background(Gradientes.Fundo)) {
+        // Margem de segurança de overscan: ~5% (48dp nas laterais, 27dp em cima e embaixo).
+        Column(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 27.dp)) {
+            Cabecalho(
+                aba = aba,
+                onAba = vm::selecionarAba,
+                onEntradas = vm::abrirEntradas,
+                onRede = vm::abrirRede,
+                onConfiguracoes = vm::abrirConfiguracoes,
+                status = if (aba == Aba.SPFC) textoStatus(jogos) else null,
+            )
+            Box(Modifier.weight(1f).fillMaxWidth().padding(top = 16.dp, bottom = 18.dp)) {
+                when (aba) {
+                    Aba.SPFC -> AbaSpfc(jogos, focoDestaque, vm::abrirJogo)
+                    Aba.EXPLORAR -> {
+                        val apps by vm.apps.collectAsStateWithLifecycle()
+                        AbaExplorar(apps, vm::abrirApp)
+                    }
+                    Aba.FILMES -> EstadoVazio("Filmes em alta no Brasil", "Em breve.")
+                    Aba.SERIES -> EstadoVazio("Séries em alta no Brasil", "Em breve.")
+                }
+            }
+            Dock(favoritos, vm::abrirApp, { vm.editarFavoritos(true) }, focoLapis = focoLapis)
+        }
+    }
+}
+
+/** O alvo pode ainda não estar na tela (troca de aba); tenta por alguns frames. */
+private suspend fun pedirFoco(requester: FocusRequester) {
+    repeat(5) {
+        awaitFrame()
+        if (runCatching { requester.requestFocus() }.isSuccess) return
+    }
+}
+
+private fun textoStatus(estado: EstadoJogos): String? {
+    val pronto = estado as? EstadoJogos.Pronto ?: return null
+    val quando = pronto.atualizadoEmMs?.let { "${Formatacao.data(it)} ${Formatacao.hora(it)}" }
+    return when (pronto.origem) {
+        OrigemJogos.EXEMPLO -> pronto.aviso?.replaceFirstChar { it.uppercase() } ?: "Jogos de exemplo"
+        OrigemJogos.CACHE -> if (pronto.aviso != null) "Offline · jogos de $quando" else "Atualizado em $quando"
+        OrigemJogos.REDE -> "Atualizado em $quando"
+    }
+}
