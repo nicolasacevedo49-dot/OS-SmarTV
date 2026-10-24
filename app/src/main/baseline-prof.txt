@@ -1,0 +1,4 @@
+# Baseline Profile escrito à mão (ver DECISIONS.md): o Android compila estes métodos já na
+# instalação, em vez de esperar a TV ficar ociosa. Bibliotecas (Compose, Coil...) trazem os seus.
+HSPLbr/com/paravoce/launcher/**->**(**)**
+Lbr/com/paravoce/launcher/**;

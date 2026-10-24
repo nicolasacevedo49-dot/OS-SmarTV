@@ -3,6 +3,7 @@ package br.com.paravoce.launcher
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -19,6 +20,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        MarcadorInicio.marcar("Activity.onCreate")
+        val decor = window.decorView
+        decor.viewTreeObserver.addOnDrawListener(object : ViewTreeObserver.OnDrawListener {
+            override fun onDraw() {
+                MarcadorInicio.primeiroFrame()
+                decor.post { decor.viewTreeObserver.removeOnDrawListener(this) }
+            }
+        })
         setContent {
             TemaParaVoce {
                 CompositionLocalProvider(LocalImagensApps provides container.apps::imagem) {
@@ -26,6 +35,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        MarcadorInicio.marcar("setContent")
     }
 
     /** singleTask: o botão Home com o app já aberto chega aqui. Volta para a aba inicial. */

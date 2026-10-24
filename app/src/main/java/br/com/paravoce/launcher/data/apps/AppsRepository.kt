@@ -9,6 +9,8 @@ data class AppInfo(
     val pacote: String,
     val nome: String,
     val componente: ComponentName,
+    /** Momento da última instalação/atualização: invalida os caches de nome e banner. */
+    val versao: Long = 0,
 )
 
 /** Imagem do tile: banner oficial do app ou, se não houver, o ícone. */

@@ -122,7 +122,7 @@ private fun ConteudoDestaque(item: JogoNaTela) {
                 if (jogo.status == StatusJogo.ADIADO) Text("adiado", style = Textos.LegendaSub)
             }
             Spacer(Modifier.height(4.dp))
-            Canais(item.canais, tamanhoTexto = 13, linhas = 1)
+            Canais(item.canais, tamanhoTexto = 13, linhas = 2)
         }
         Escudo(jogo.visitante.escudoUrl, jogo.visitante.sigla, 112.dp)
     }

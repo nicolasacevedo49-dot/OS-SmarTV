@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import br.com.paravoce.launcher.AppContainer
+import br.com.paravoce.launcher.MarcadorInicio
 import br.com.paravoce.launcher.data.apps.AppInfo
 import br.com.paravoce.launcher.data.jogos.Jogo
 import br.com.paravoce.launcher.data.jogos.OrigemJogos
@@ -18,6 +19,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -50,11 +53,14 @@ class InicioViewModel(private val c: AppContainer) : ViewModel() {
     val apps: StateFlow<List<AppInfo>> = c.apps.appsInstalados()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** Apps do dock, na ordem salva, só os instalados. */
-    val favoritos: StateFlow<List<AppInfo>> = combine(apps, c.favoritos.favoritos) { instalados, pacotes ->
+    /** Apps do dock, na ordem salva, só os instalados. null = ainda carregando. */
+    val favoritos: StateFlow<List<AppInfo>?> = combine(
+        apps,
+        flow { MarcadorInicio.aguardarPrimeiroFrame(); emitAll(c.favoritos.favoritos) },
+    ) { instalados, pacotes ->
         val porPacote = instalados.associateBy { it.pacote }
         pacotes.mapNotNull { porPacote[it] }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _voltarAoInicio = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     /** Emite quando o botão Home é apertado com o app já aberto (foco volta ao destaque). */
@@ -78,6 +84,7 @@ class InicioViewModel(private val c: AppContainer) : ViewModel() {
      * O repositório decide se vai à rede ou usa o cache; aqui só agendamos a próxima checagem.
      */
     suspend fun manterJogosAtualizados() {
+        MarcadorInicio.aguardarPrimeiroFrame()
         while (true) {
             val resultado = c.jogos.proximosJogos()
             _jogos.value = EstadoJogos.Pronto(
@@ -123,7 +130,7 @@ class InicioViewModel(private val c: AppContainer) : ViewModel() {
         _editando.value = abrir
     }
 
-    private fun atuais() = favoritos.value.map { it.pacote }
+    private fun atuais() = favoritos.value.orEmpty().map { it.pacote }
 
     fun adicionarFavorito(app: AppInfo) = salvar(atuais() + app.pacote)
 

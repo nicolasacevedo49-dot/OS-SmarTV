@@ -35,7 +35,7 @@ class AppContainer(private val context: Context) {
             .build()
     }
 
-    val apps: AppsRepository by lazy { PackageManagerAppsRepository(context) }
+    val apps: AppsRepository by lazy { PackageManagerAppsRepository(context, json) }
 
     val favoritos: FavoritosRepository by lazy { DataStoreFavoritosRepository(context) }
 

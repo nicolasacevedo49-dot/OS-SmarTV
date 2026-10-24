@@ -43,7 +43,7 @@ class FonteApiFootball(
     override suspend fun buscarJogos(agoraMs: Long): List<Jogo> {
         val hoje = dataLocal(agoraMs)
         val resposta = try {
-            api.partidas(chave, idTime, hoje.year, hoje.minusDays(1).toString(), hoje.plusDays(60).toString())
+            api.partidas(chave, idTime, hoje.year, hoje.minusDays(1).toString(), hoje.plusDays(DIAS_A_FRENTE).toString())
         } catch (e: HttpException) {
             throw FonteJogosException("API-Football respondeu HTTP ${e.code()}")
         } catch (e: IOException) {
@@ -56,6 +56,7 @@ class FonteApiFootball(
 
     companion object {
         const val ID_SAO_PAULO = 126L
+        const val DIAS_A_FRENTE = 45L
     }
 }
 

@@ -15,6 +15,11 @@ class ParaVoceApp : Application(), SingletonImageLoader.Factory {
 
     val container: AppContainer by lazy { AppContainer(this) }
 
+    override fun onCreate() {
+        super.onCreate()
+        MarcadorInicio.marcar("Application.onCreate")
+    }
+
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
             // Aparelho com pouca RAM: cache de memória pequeno; os escudos ficam no disco.

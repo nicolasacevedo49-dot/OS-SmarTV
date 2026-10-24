@@ -70,7 +70,7 @@ fun TelaInicial(vm: InicioViewModel, ehLauncherPadrao: () -> Boolean, sair: () -
     if (editando) {
         val apps by vm.apps.collectAsStateWithLifecycle()
         EditorFavoritos(
-            favoritos = favoritos,
+            favoritos = favoritos.orEmpty(),
             todos = apps,
             onAdicionar = vm::adicionarFavorito,
             onRemover = vm::removerFavorito,

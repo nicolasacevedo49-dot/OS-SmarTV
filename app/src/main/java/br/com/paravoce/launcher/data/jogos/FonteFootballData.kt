@@ -1,5 +1,6 @@
 package br.com.paravoce.launcher.data.jogos
 
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
@@ -37,24 +38,36 @@ class FonteFootballData(
 
     override suspend fun buscarJogos(agoraMs: Long): List<Jogo> {
         val hoje = dataLocal(agoraMs)
-        val resposta = try {
-            api.partidas(chave, idTime, hoje.minusDays(1).toString(), hoje.plusDays(60).toString())
-        } catch (e: HttpException) {
-            throw FonteJogosException(
-                when (e.code()) {
-                    400, 401, 403 -> "chave da API recusada pela football-data.org (HTTP ${e.code()})"
-                    429 -> "limite de requisições da football-data.org atingido"
-                    else -> "football-data.org respondeu HTTP ${e.code()}"
+        var tentativa = 0
+        while (true) {
+            try {
+                val resposta = api.partidas(chave, idTime, hoje.minusDays(1).toString(), hoje.plusDays(DIAS_A_FRENTE).toString())
+                return resposta.matches.map { it.paraJogo() }
+            } catch (e: HttpException) {
+                // Chave recém-criada: a API respondeu 400 "Your API token is invalid" de forma
+                // intermitente (a mesma consulta alternava 200/400). Vale tentar de novo.
+                if ((e.code() == 400 || e.code() >= 500) && ++tentativa < TENTATIVAS) {
+                    delay(1_500L * tentativa)
+                    continue
                 }
-            )
-        } catch (e: IOException) {
-            throw FonteJogosException("sem conexão com a football-data.org")
+                throw FonteJogosException(
+                    when (e.code()) {
+                        400, 401, 403 -> "chave da API recusada pela football-data.org (HTTP ${e.code()})"
+                        429 -> "limite de requisições da football-data.org atingido"
+                        else -> "football-data.org respondeu HTTP ${e.code()}"
+                    }
+                )
+            } catch (e: IOException) {
+                throw FonteJogosException("sem conexão com a football-data.org")
+            }
         }
-        return resposta.matches.map { it.paraJogo() }
     }
 
     companion object {
         const val ID_SAO_PAULO = 1776L
+        /** Janela de busca: cobre com folga os próximos 3 jogos. */
+        const val DIAS_A_FRENTE = 45L
+        private const val TENTATIVAS = 3
     }
 }
 
@@ -122,7 +135,7 @@ private fun FdTime.paraTime() = Time(
     id = id ?: 0,
     nome = (shortName ?: name ?: "A definir").let(::nomeTime),
     escudoUrl = crest,
-    sigla = tla ?: "",
+    sigla = if (tla == "PAU") "SAO" else tla.orEmpty(), // a API usa "PAU" para o São Paulo
 )
 
 /** Nomes de competição como o torcedor fala ("Serie A" na API-Football é o Brasileirão para o SPFC). */
@@ -142,5 +155,7 @@ internal fun nomeCompeticao(codigo: String?, nome: String?): String {
 /** Ajustes de nomes que as APIs escrevem de forma diferente da usual. */
 internal fun nomeTime(nome: String): String = when (nome) {
     "São Paulo FC", "Sao Paulo" -> "São Paulo"
+    "Paranaense", "CA Paranaense" -> "Athletico-PR"
+    "Clube do Remo" -> "Remo"
     else -> nome.removeSuffix(" FC").removeSuffix(" EC").trim()
 }

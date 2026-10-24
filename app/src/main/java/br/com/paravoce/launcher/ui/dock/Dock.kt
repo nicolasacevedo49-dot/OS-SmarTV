@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -37,7 +38,7 @@ val ALTURA_TILE = 54.dp
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun Dock(
-    favoritos: List<AppInfo>,
+    favoritos: List<AppInfo>?,
     onAbrir: (AppInfo) -> Unit,
     onEditar: () -> Unit,
     modifier: Modifier = Modifier,
@@ -50,7 +51,9 @@ fun Dock(
             .background(Cores.Dock, Formas.Dock),
     ) {
         Row(Modifier.fillMaxWidth().align(Alignment.CenterStart).padding(end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (favoritos.isEmpty()) {
+            if (favoritos == null) {
+                Spacer(Modifier.weight(1f))
+            } else if (favoritos.isEmpty()) {
                 Text(
                     "Nenhum favorito instalado — use o lápis para escolher apps",
                     style = Textos.LegendaSub,

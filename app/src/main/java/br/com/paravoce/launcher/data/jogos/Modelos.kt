@@ -4,9 +4,14 @@ import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
 
-/** Todas as datas e horas do app são mostradas no horário de Brasília. */
-val FUSO_SP: ZoneId = ZoneId.of("America/Sao_Paulo")
+/**
+ * Horário de Brasília. É um deslocamento FIXO de −03:00 de propósito: a base de fusos desta TV
+ * (Android 9 de 2020) ainda aplica horário de verão em "America/Sao_Paulo" a partir de novembro,
+ * mas o Brasil aboliu o horário de verão em 2019. A própria TCL configurou a TV como GMT-03:00.
+ */
+val FUSO_SP: ZoneId = ZoneOffset.ofHours(-3)
 
 fun dataLocal(epochMs: Long): LocalDate = Instant.ofEpochMilli(epochMs).atZone(FUSO_SP).toLocalDate()
 
