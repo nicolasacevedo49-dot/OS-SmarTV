@@ -51,17 +51,7 @@ class JsonTransmissoesRepository(
     private var carregadoEmMs = 0L
     private val cacheRemoto = File(context.filesDir, "transmissoes-remoto.json")
 
-    override suspend fun canais(jogo: Jogo): List<String> {
-        val arquivo = arquivo()
-        val data = dataLocal(jogo.inicioEpochMs).toString()
-        val adversario = listOf(jogo.mandante.nome, jogo.visitante.nome)
-            .firstOrNull { !normalizar(it).contains(nomeSaoPaulo) }
-            ?.let(::normalizar) ?: return emptyList()
-        return arquivo.jogos.firstOrNull { entrada ->
-            val alvo = normalizar(entrada.adversario)
-            entrada.data == data && alvo.isNotEmpty() && (adversario.contains(alvo) || alvo.contains(adversario))
-        }?.canais.orEmpty()
-    }
+    override suspend fun canais(jogo: Jogo): List<String> = encontrarCanais(arquivo(), jogo, nomeSaoPaulo)
 
     private suspend fun arquivo(): ArquivoTransmissoes = mutex.withLock {
         val agora = System.currentTimeMillis()
@@ -91,8 +81,20 @@ class JsonTransmissoesRepository(
     private companion object {
         const val TAG = "ParaVoce/Transmissoes"
         const val VALIDADE_MS = 6 * 60 * 60_000L
-
-        fun normalizar(s: String): String =
-            Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("[^a-z0-9]"), "")
     }
 }
+
+/** Mesma data (horário de Brasília) e adversário contido no nome (ou vice-versa), sem acentos. */
+internal fun encontrarCanais(arquivo: ArquivoTransmissoes, jogo: Jogo, nomeSaoPaulo: String = "saopaulo"): List<String> {
+    val data = dataLocal(jogo.inicioEpochMs).toString()
+    val adversario = listOf(jogo.mandante.nome, jogo.visitante.nome)
+        .firstOrNull { !normalizar(it).contains(nomeSaoPaulo) }
+        ?.let(::normalizar) ?: return emptyList()
+    return arquivo.jogos.firstOrNull { entrada ->
+        val alvo = normalizar(entrada.adversario)
+        entrada.data == data && alvo.isNotEmpty() && (adversario.contains(alvo) || alvo.contains(adversario))
+    }?.canais.orEmpty()
+}
+
+private fun normalizar(s: String): String =
+    Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("[^a-z0-9]"), "")

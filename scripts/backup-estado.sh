@@ -42,7 +42,10 @@ captura_ordenado packages-system.txt    "Pacotes de sistema"                    
 captura_ordenado packages-with-uninstalled.txt "Pacotes incluindo os removidos para o usuário 0" pm list packages -u
 captura home-resolve-activity.txt   "Launcher padrão (quem responde ao HOME); última linha = componente" cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
 captura home-candidates.txt         "Todas as atividades candidatas a HOME"        cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME
-captura preferred-activities.txt    "Atividades preferidas (escolhas padrão)"      dumpsys package preferred-activities
+# Obs.: no Android 9 "dumpsys package preferred-activities" não é um argumento válido (gera o dump
+# completo, ~30 MB); os argumentos corretos são "preferred" e "preferred-xml".
+captura preferred.txt               "Atividades preferidas (vazio = nenhuma)"      dumpsys package preferred
+captura preferred-xml.txt           "Atividades preferidas em XML"                 dumpsys package preferred-xml
 captura settings-global.txt         "Configurações globais"                        settings list global
 captura settings-secure.txt         "Configurações seguras"                        settings list secure
 captura settings-system.txt         "Configurações de sistema"                     settings list system
