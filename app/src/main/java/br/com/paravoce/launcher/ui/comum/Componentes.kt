@@ -1,8 +1,11 @@
 package br.com.paravoce.launcher.ui.comum
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -24,6 +27,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -39,11 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.tv.material3.Border
-import androidx.tv.material3.ClickableSurfaceDefaults
-import androidx.tv.material3.Glow
 import androidx.tv.material3.Icon
-import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import br.com.paravoce.launcher.data.apps.AppInfo
 import br.com.paravoce.launcher.data.apps.ImagemApp
@@ -60,7 +61,9 @@ val LocalImagensApps = staticCompositionLocalOf<suspend (AppInfo, Int, Int) -> I
 
 /**
  * Superfície focável padrão do app: no foco, escala 1,05 + borda branca.
- * Sem brilho (glow) e sem animações longas.
+ * Feita com modificadores do Compose em vez do Surface do tv-material: o Surface cria vários
+ * estados animados (cor, escala, borda, brilho) por elemento, o que pesava no primeiro frame
+ * desta TV. Aqui só a escala anima, por 120 ms. Ver docs/PERFORMANCE.md.
  */
 @Composable
 fun SuperficieFocavel(
@@ -74,25 +77,21 @@ fun SuperficieFocavel(
     onLongClick: (() -> Unit)? = null,
     conteudo: @Composable BoxScope.() -> Unit,
 ) {
-    Surface(
-        onClick = onClick,
-        onLongClick = onLongClick,
-        modifier = modifier,
-        shape = ClickableSurfaceDefaults.shape(shape = shape),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = cor,
-            contentColor = Cores.Texto,
-            focusedContainerColor = corFocada,
-            focusedContentColor = Cores.Texto,
-            pressedContainerColor = corFocada,
-            pressedContentColor = Cores.Texto,
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = escalaFoco, pressedScale = 1f),
-        border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(BorderStroke(larguraBorda, Cores.Borda), shape = shape),
-            pressedBorder = Border(BorderStroke(larguraBorda, Cores.Borda), shape = shape),
-        ),
-        glow = ClickableSurfaceDefaults.glow(glow = Glow.None, focusedGlow = Glow.None, pressedGlow = Glow.None),
+    var focado by remember { mutableStateOf(false) }
+    val escala by animateFloatAsState(if (focado) escalaFoco else 1f, tween(120), label = "escala")
+    Box(
+        modifier
+            .graphicsLayer { scaleX = escala; scaleY = escala }
+            .onFocusChanged { focado = it.isFocused }
+            .then(if (focado) Modifier.border(larguraBorda, Cores.Borda, shape) else Modifier)
+            .clip(shape)
+            .background(if (focado) corFocada else cor)
+            .combinedClickable(
+                interactionSource = null,
+                indication = null,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
         content = conteudo,
     )
 }

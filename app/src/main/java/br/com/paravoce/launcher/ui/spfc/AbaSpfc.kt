@@ -46,6 +46,7 @@ import br.com.paravoce.launcher.ui.tema.Gradientes
 import br.com.paravoce.launcher.ui.tema.Textos
 
 private val LARGURA_COMPACTO = 157.dp
+private val ALTURA_LEGENDA = 35.dp
 private val ESPACO = 18.dp
 
 /**
@@ -191,9 +192,15 @@ private fun SeloAoVivo(texto: String, pequeno: Boolean = false) {
     }
 }
 
+/** Altura fixa: o card fica do mesmo tamanho carregando ou pronto (e igual ao esqueleto do tema). */
 @Composable
 private fun ColumnScope.Legenda(jogo: JogoNaTela?, carregando: Boolean) {
     Spacer(Modifier.height(10.dp))
+    Column(Modifier.height(ALTURA_LEGENDA)) { ConteudoLegenda(jogo, carregando) }
+}
+
+@Composable
+private fun ConteudoLegenda(jogo: JogoNaTela?, carregando: Boolean) {
     if (jogo != null) {
         Text(
             "${jogo.jogo.mandante.nome} × ${jogo.jogo.visitante.nome}",
@@ -207,8 +214,6 @@ private fun ColumnScope.Legenda(jogo: JogoNaTela?, carregando: Boolean) {
         Box(Modifier.width(140.dp).height(14.dp).background(Cores.CardBase, Formas.Pilula))
         Spacer(Modifier.height(6.dp))
         Box(Modifier.width(80.dp).height(10.dp).background(Cores.CardBase, Formas.Pilula))
-    } else {
-        Spacer(Modifier.height(36.dp))
     }
 }
 

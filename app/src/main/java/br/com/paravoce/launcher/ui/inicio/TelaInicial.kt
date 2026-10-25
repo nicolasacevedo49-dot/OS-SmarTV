@@ -15,7 +15,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -39,6 +41,7 @@ fun TelaInicial(vm: InicioViewModel, ehLauncherPadrao: () -> Boolean, sair: () -
     val editando by vm.editandoFavoritos.collectAsStateWithLifecycle()
     val focoDestaque = remember { FocusRequester() }
     val focoLapis = remember { FocusRequester() }
+    val focoInicialFeito = remember { booleanArrayOf(false) }
     // Um requester por aba: "cima" a partir do conteúdo vai direto para a aba selecionada.
     val focoAbas = remember { Aba.entries.associateWith { FocusRequester() } }
     val focoAbaAtual = focoAbas.getValue(aba)
@@ -84,7 +87,22 @@ fun TelaInicial(vm: InicioViewModel, ehLauncherPadrao: () -> Boolean, sair: () -
         return
     }
 
-    Box(Modifier.fillMaxSize().background(Gradientes.Fundo)) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Gradientes.Fundo)
+            // Na abertura o Compose daria o foco ao primeiro item da tela (aba SPFC);
+            // redirecionamos para o card de destaque — só nessa primeira vez.
+            .focusProperties {
+                onEnter = {
+                    if (!focoInicialFeito[0] && aba == Aba.SPFC) {
+                        focoInicialFeito[0] = true
+                        focoDestaque.requestFocus()
+                    }
+                }
+            }
+            .focusGroup(),
+    ) {
         // Margem de segurança de overscan: ~5% (48dp nas laterais, 27dp em cima e embaixo).
         Column(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 27.dp)) {
             Cabecalho(

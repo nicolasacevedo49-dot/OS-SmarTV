@@ -25,7 +25,12 @@ class MainActivity : ComponentActivity() {
         decor.viewTreeObserver.addOnDrawListener(object : ViewTreeObserver.OnDrawListener {
             override fun onDraw() {
                 MarcadorInicio.primeiroFrame()
-                decor.post { decor.viewTreeObserver.removeOnDrawListener(this) }
+                decor.post {
+                    decor.viewTreeObserver.removeOnDrawListener(this)
+                    // O Compose pinta a tela inteira; o esqueleto do tema só serve até aqui
+                    // (sem ele, cada frame deixa de pintar a tela duas vezes).
+                    window.setBackgroundDrawable(null)
+                }
             }
         })
         setContent {

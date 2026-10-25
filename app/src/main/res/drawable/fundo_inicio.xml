@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fundo da janela inicial: o Android desenha isto NA HORA em que o Home é apertado, antes de o
+  app terminar de abrir. É um esqueleto da tela (fundo, 3 cards e o dock) nas posições exatas
+  do layout em Compose (960x540 dp), para a troca para a tela real não "pular".
+  Se mudar o layout em AbaSpfc/Dock/TelaInicial, ajuste as posições aqui.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#FF151C2A" android:endColor="#FF0E131C" />
+        </shape>
+    </item>
+    <!-- Card de destaque -->
+    <item android:gravity="top|start" android:left="48dp" android:top="129dp" android:width="514dp" android:height="237dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <gradient android:angle="270" android:startColor="#FF283044" android:endColor="#FF1A2130" />
+        </shape>
+    </item>
+    <!-- Cards compactos -->
+    <item android:gravity="top|start" android:left="580dp" android:top="129dp" android:width="157dp" android:height="237dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <gradient android:angle="270" android:startColor="#FF283044" android:endColor="#FF1A2130" />
+        </shape>
+    </item>
+    <item android:gravity="top|start" android:left="755dp" android:top="129dp" android:width="157dp" android:height="237dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <gradient android:angle="270" android:startColor="#FF283044" android:endColor="#FF1A2130" />
+        </shape>
+    </item>
+    <!-- Dock -->
+    <item android:gravity="top|start" android:left="48dp" android:top="429dp" android:width="864dp" android:height="84dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <solid android:color="#FF1B222F" />
+        </shape>
+    </item>
+</layer-list>
