@@ -80,6 +80,10 @@ android {
     packaging {
         resources.excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/*.version", "DebugProbesKt.bin", "kotlin-tooling-metadata.json")
     }
+    testOptions {
+        // android.util.Log etc. retornam valores padrão nos testes de JVM.
+        unitTests.isReturnDefaultValues = true
+    }
     lint {
         // Launcher para TV: não há tela de toque nem orientação retrato.
         disable += listOf("ImpliedTouchscreenHardware", "MissingLeanbackSupport")
