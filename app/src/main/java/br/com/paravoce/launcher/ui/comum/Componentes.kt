@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,10 +24,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
@@ -56,6 +59,9 @@ import kotlinx.coroutines.delay
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
+/** false dentro de uma aba escondida (mantida montada): nada ali recebe foco. */
+val LocalFocavel = compositionLocalOf { true }
+
 /** Carrega banner/ícone dos apps (fornecido pela MainActivity). */
 val LocalImagensApps = staticCompositionLocalOf<suspend (AppInfo, Int, Int) -> ImagemApp?> { { _, _, _ -> null } }
 
@@ -79,6 +85,7 @@ fun SuperficieFocavel(
 ) {
     var focado by remember { mutableStateOf(false) }
     val escala by animateFloatAsState(if (focado) escalaFoco else 1f, tween(120), label = "escala")
+    val podeFocar = LocalFocavel.current
     Box(
         modifier
             .graphicsLayer { scaleX = escala; scaleY = escala }
@@ -86,11 +93,10 @@ fun SuperficieFocavel(
             .then(if (focado) Modifier.border(larguraBorda, Cores.Borda, shape) else Modifier)
             .clip(shape)
             .background(if (focado) corFocada else cor)
-            .combinedClickable(
-                interactionSource = null,
-                indication = null,
-                onClick = onClick,
-                onLongClick = onLongClick,
+            .focusProperties { canFocus = podeFocar }
+            .then(
+                if (onLongClick == null) Modifier.clickable(interactionSource = null, indication = null, onClick = onClick)
+                else Modifier.combinedClickable(interactionSource = null, indication = null, onClick = onClick, onLongClick = onLongClick),
             ),
         content = conteudo,
     )

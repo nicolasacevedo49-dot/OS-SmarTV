@@ -3,6 +3,13 @@
 Formato: versão, data e o que mudou. Os APKs ficam em `releases/para-voce-vX.Y.Z.apk` (fora do git,
 porque embutem a chave da API) e cada versão tem uma tag `vX.Y.Z` no git.
 
+## [1.0.1] — 2026-10-24
+
+### Melhorado
+- Troca de aba sem engasgo: cada aba fica montada depois da primeira visita (escondida e sem foco quando não está
+  selecionada) e o Explorar é pré-montado alguns segundos após a abertura. Pior frame na troca de aba caiu de ~300 ms
+  para ~45–65 ms na TV.
+
 ## [1.0.0] — 2026-10-24
 
 Primeira versão estável (MVP), instalada e testada na TV TCL (Android 9).

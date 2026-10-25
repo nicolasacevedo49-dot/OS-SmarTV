@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -24,7 +26,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import br.com.paravoce.launcher.MarcadorInicio
 import br.com.paravoce.launcher.data.jogos.OrigemJogos
+import br.com.paravoce.launcher.ui.comum.LocalFocavel
 import br.com.paravoce.launcher.ui.dock.Dock
 import br.com.paravoce.launcher.ui.dock.EditorFavoritos
 import br.com.paravoce.launcher.ui.explorar.AbaExplorar
@@ -32,6 +36,7 @@ import br.com.paravoce.launcher.ui.spfc.AbaSpfc
 import br.com.paravoce.launcher.ui.spfc.Formatacao
 import br.com.paravoce.launcher.ui.tema.Gradientes
 import kotlinx.coroutines.android.awaitFrame
+import kotlinx.coroutines.delay
 
 @Composable
 fun TelaInicial(vm: InicioViewModel, ehLauncherPadrao: () -> Boolean, sair: () -> Unit) {
@@ -58,6 +63,14 @@ fun TelaInicial(vm: InicioViewModel, ehLauncherPadrao: () -> Boolean, sair: () -
     // Foco inicial no card de destaque; e de novo sempre que o botão Home é apertado.
     LaunchedEffect(Unit) { pedirFoco(focoDestaque) }
     LaunchedEffect(Unit) { vm.voltarAoInicio.collect { pedirFoco(focoDestaque) } }
+    // Monta o Explorar escondido alguns segundos depois da abertura (tempo ocioso),
+    // para a primeira troca de aba não engasgar.
+    var preMontarExplorar by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        MarcadorInicio.aguardarPrimeiroFrame()
+        delay(4_000)
+        preMontarExplorar = true
+    }
     var estavaEditando by remember { mutableStateOf(false) }
     LaunchedEffect(editando) {
         if (!editando && estavaEditando) pedirFoco(focoLapis)
@@ -115,18 +128,31 @@ fun TelaInicial(vm: InicioViewModel, ehLauncherPadrao: () -> Boolean, sair: () -
                 focoAbas = focoAbas,
             )
             Box(Modifier.weight(1f).fillMaxWidth().padding(top = 16.dp, bottom = 18.dp)) {
-                when (aba) {
-                    Aba.SPFC -> AbaSpfc(jogos, focoDestaque, vm::abrirJogo, focoAbaAtual)
-                    Aba.EXPLORAR -> {
-                        val apps by vm.apps.collectAsStateWithLifecycle()
-                        AbaExplorar(apps, vm::abrirApp, focoAbaAtual)
-                    }
-                    Aba.FILMES -> EstadoVazio("Filmes em alta no Brasil", "Em breve.")
-                    Aba.SERIES -> EstadoVazio("Séries em alta no Brasil", "Em breve.")
+                AbaMantida(aba == Aba.SPFC) { AbaSpfc(jogos, focoDestaque, vm::abrirJogo, focoAbaAtual) }
+                AbaMantida(aba == Aba.EXPLORAR, montarAntes = preMontarExplorar) {
+                    val apps by vm.apps.collectAsStateWithLifecycle()
+                    AbaExplorar(apps, vm::abrirApp, focoAbaAtual)
                 }
+                AbaMantida(aba == Aba.FILMES) { EstadoVazio("Filmes em alta no Brasil", "Em breve.") }
+                AbaMantida(aba == Aba.SERIES) { EstadoVazio("Séries em alta no Brasil", "Em breve.") }
             }
             Dock(favoritos, vm::abrirApp, { vm.editarFavoritos(true) }, focoLapis = focoLapis)
         }
+    }
+}
+
+/**
+ * Mantém a aba montada depois da primeira visita: trocar de aba vira só mostrar/esconder,
+ * em vez de destruir e recriar a tela (que custava um frame de ~300 ms nesta TV).
+ * Escondida, a aba não é desenhada (alpha 0) e nada nela recebe foco.
+ */
+@Composable
+private fun AbaMantida(visivel: Boolean, montarAntes: Boolean = false, conteudo: @Composable () -> Unit) {
+    val jaMontada = remember { BooleanArray(1) }
+    if (visivel || montarAntes) jaMontada[0] = true
+    if (!jaMontada[0]) return
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (visivel) 1f else 0f }) {
+        CompositionLocalProvider(LocalFocavel provides visivel) { conteudo() }
     }
 }
 
