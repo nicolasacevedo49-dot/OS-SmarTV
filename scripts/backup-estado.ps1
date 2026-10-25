@@ -19,8 +19,8 @@ New-Item -ItemType Directory -Force $dest | Out-Null
 
 $descricoes = New-Object System.Collections.Generic.List[string]
 function Save-Captura([string]$arquivo, [string]$descricao, [bool]$ordenar, [string[]]$comando) {
-    $saida = Invoke-TvShell @comando
-    if ($ordenar) { $saida = $saida | Sort-Object }
+    $saida = @(Invoke-TvShell @comando)   # @(): saída vazia vira lista vazia (arquivo vazio), não nulo
+    if ($ordenar) { $saida = @($saida | Sort-Object) }
     [System.IO.File]::WriteAllLines((Join-Path $dest $arquivo), [string[]]$saida, (New-Object System.Text.UTF8Encoding $false))
     $descricoes.Add("$arquivo|$descricao$(if ($ordenar) { ' (ordenado)' })|``$($comando -join ' ')``")
     Write-Host "  ok  $arquivo"
