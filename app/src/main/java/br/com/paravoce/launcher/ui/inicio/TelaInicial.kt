@@ -126,6 +126,7 @@ fun TelaInicial(vm: InicioViewModel, ehLauncherPadrao: () -> Boolean, sair: () -
                 onEntradas = vm::abrirEntradas,
                 onRede = vm::abrirRede,
                 onConfiguracoes = vm::abrirConfiguracoes,
+                onProgramar = vm::abrirProgramacao,
                 status = if (aba == Aba.SPFC) textoStatus(jogos) else null,
                 focoAbas = focoAbas,
             )

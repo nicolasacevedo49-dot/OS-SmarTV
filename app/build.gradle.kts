@@ -8,7 +8,7 @@ plugins {
 }
 
 // Versão do app: altere aqui a cada release (o versionCode é derivado).
-val versao = "1.1.0"
+val versao = "1.2.0"
 val (vMaior, vMenor, vPatch) = versao.split(".").map { it.toInt() }
 
 // Chaves e configurações locais (fora do git). Nunca escreva valores destas chaves no código.

@@ -135,6 +135,10 @@ class InicioViewModel(private val c: AppContainer) : ViewModel() {
         if (!c.atalhos.abrirRede()) _mensagens.tryEmit("Configurações de rede indisponíveis")
     }
 
+    fun abrirProgramacao() {
+        if (!c.atalhos.abrirProgramacao()) _mensagens.tryEmit("Temporizador indisponível")
+    }
+
     fun abrirConfiguracoes() {
         if (!c.atalhos.abrirConfiguracoes()) _mensagens.tryEmit("Configurações indisponíveis")
     }

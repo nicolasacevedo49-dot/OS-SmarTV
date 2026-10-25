@@ -3,6 +3,16 @@
 Formato: versão, data e o que mudou. Os APKs ficam em `releases/para-voce-vX.Y.Z.apk` (fora do git,
 porque embutem a chave da API) e cada versão tem uma tag `vX.Y.Z` no git.
 
+## [1.2.0] — 2026-10-24
+
+### Adicionado
+- Botão **Programar a TV** (ícone de cronômetro, ao lado de Configurações): abre direto a tela *Protetor de tela*
+  das Configurações, onde fica o **Temporizador** da TV.
+
+### Testado
+- Abas Filmes e Séries com a `TMDB_API_KEY` real: pôsteres e anos carregam; clicar num filme abre o app de streaming
+  onde ele está no Brasil (ex.: Prime Video, com aviso do nome para buscar).
+
 ## [1.1.0] — 2026-10-24
 
 Fase 2.

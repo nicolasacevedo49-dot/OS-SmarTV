@@ -47,6 +47,7 @@ fun Cabecalho(
     onEntradas: () -> Unit,
     onRede: () -> Unit,
     onConfiguracoes: () -> Unit,
+    onProgramar: () -> Unit,
     status: String?,
     focoAbas: Map<Aba, FocusRequester>,
 ) {
@@ -59,6 +60,8 @@ fun Cabecalho(
             BotaoRedondo(Icones.Wifi, "Rede e Wi-Fi", onRede)
             Spacer(Modifier.width(10.dp))
             BotaoRedondo(Icones.Configuracoes, "Configurações", onConfiguracoes)
+            Spacer(Modifier.width(10.dp))
+            BotaoRedondo(Icones.Temporizador, "Programar a TV (temporizador)", onProgramar)
             Spacer(Modifier.width(20.dp))
             Relogio(Textos.Relogio)
             Spacer(Modifier.width(16.dp))

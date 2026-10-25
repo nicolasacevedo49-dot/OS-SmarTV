@@ -100,7 +100,17 @@ Medições completas em `docs/PERFORMANCE.md`. O que foi feito, em ordem de impa
 - Atribuição exigida pela TMDB exibida no rodapé das abas.
 - Os pôsteres usam o tamanho `w185` (o mais próximo dos ~172 px exibidos).
 
-## 12. Observações sobre a TV
+## 12. Botão "Programar" (1.2.0)
+
+- Abre *Configurações → Preferências do dispositivo → Protetor de tela*, onde fica o **Temporizador** (pedido do
+  usuário: "a forma de programar é em protetor de tela, temporizador").
+- Nesta TV a intent padrão `Settings.ACTION_DREAM_SETTINGS` **não** tem atividade; a tela só abre pelo componente
+  explícito (exportado) `com.android.tv.settings/.device.display.daydream.DaydreamActivity`. A intent padrão e as
+  Configurações gerais ficam como reserva. Não é possível abrir já dentro do item "Temporizador" (é um sub-item da tela).
+- Testados e descartados: o broadcast `com.tcl.action.sleep` (receptor da TCL registra mas não faz nada fora do app de
+  TV) e a "Lista de programação" da TCL (`com.tcl.tv.action.SCHEDULE`, que se fecha sozinha fora do app de TV).
+
+## 13. Observações sobre a TV
 
 - O launcher Google, parado na tela, desenhou 41 frames em 15 s (95% com engasgo), usa ~76 MB de PSS + 12 MB de swap e ~2,7% de CPU. Provável causa de boa parte da lentidão.
 - A loja da TCL (`com.tcl.appmarket2`) registra no log que envia a um servidor da TCL cada app instalado (inclusive este). É comportamento da TV, não do nosso app.

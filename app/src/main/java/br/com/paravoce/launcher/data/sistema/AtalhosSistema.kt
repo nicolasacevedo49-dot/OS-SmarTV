@@ -30,6 +30,18 @@ class AtalhosSistema(private val context: Context) {
         Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK),
     )
 
+    /**
+     * "Programar a TV": tela Protetor de tela das Configurações, onde fica o Temporizador
+     * (desligamento programado). Nesta TV ela não responde à intent padrão ACTION_DREAM_SETTINGS,
+     * só ao componente explícito (exportado) DaydreamActivity.
+     */
+    fun abrirProgramacao(): Boolean = tentar(
+        Intent().setComponent(ComponentName("com.android.tv.settings", "com.android.tv.settings.device.display.daydream.DaydreamActivity"))
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        Intent(Settings.ACTION_DREAM_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK),
+    )
+
     fun abrirConfiguracoes(): Boolean = tentar(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK))
 
     private fun umUnicoHandler(intent: Intent): Boolean =

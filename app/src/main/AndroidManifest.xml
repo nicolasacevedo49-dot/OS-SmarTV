@@ -21,6 +21,8 @@
         <intent>
             <action android:name="com.android.tv.action.VIEW_INPUTS" />
         </intent>
+        <!-- Tela "Protetor de tela" (temporizador), aberta pelo componente explícito. -->
+        <package android:name="com.android.tv.settings" />
     </queries>
 
     <application

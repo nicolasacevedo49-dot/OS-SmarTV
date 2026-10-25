@@ -1,11 +1,11 @@
 # Para você — launcher leve para a TV TCL (Android TV 9)
 
 Tela inicial personalizada e rápida para a TV TCL "UnionTV": jogos do São Paulo, dock de apps favoritos,
-todos os apps, atalhos de Entradas/HDMI, Wi-Fi e Configurações, e (fase 2) filmes e séries em alta no Brasil.
+todos os apps, atalhos de Entradas/HDMI, Wi-Fi, Configurações e Programar (temporizador), e filmes e séries em alta no Brasil.
 
-![Tela inicial na TV](docs/screens/etapa-8-v1.1.0-spfc.png)
+![Tela inicial na TV](docs/screens/etapa-9-botao-programar.png)
 
-- Versão atual: **1.1.0** — instalada na TV e funcionando **como app comum** (o launcher original continua ativo
+- Versão atual: **1.2.0** — instalada na TV e funcionando **como app comum** (o launcher original continua ativo
   até você rodar `scripts/ativar-launcher`).
 - Desempenho medido na TV: abertura a frio ~1,4–1,5 s; parado, não desenha nada nem usa CPU
   (o launcher original desenha o tempo todo). Ver [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md).
@@ -71,7 +71,7 @@ Nunca apague APKs antigos de `releases\` (eles ficam somente leitura): são o se
 
 ```powershell
 .\scripts\checar-tv.ps1              # testa a conexão e mostra qual launcher está ativo (só leitura)
-.\scripts\instalar-versao.ps1 1.1.0  # instala releases\para-voce-v1.1.0.apk e otimiza o app
+.\scripts\instalar-versao.ps1 1.2.0  # instala releases\para-voce-v1.2.0.apk e otimiza o app
 .\scripts\instalar-versao.ps1        # lista as versões disponíveis
 ```
 
@@ -127,7 +127,8 @@ Arquivo: `app\src\main\assets\transmissoes.json`
 
 - **Setas**: navegam; o elemento focado cresce um pouco e ganha borda branca. **OK** abre.
 - **Abas** (SPFC, Explorar, Filmes, Séries): trocam ao passar o foco. **Cima** a partir do conteúdo volta para as abas.
-- **Botões do topo**: Entradas (HDMI — abre o seletor de fontes da TCL), Wi-Fi, Configurações.
+- **Botões do topo**: Entradas (HDMI — abre o seletor de fontes da TCL), Wi-Fi, Configurações e
+  **Programar** (cronômetro — abre Configurações → Protetor de tela, onde fica o **Temporizador**).
 - **Lápis** no fim do dock: editar favoritos — OK num favorito para mover/remover; na grade de baixo, OK põe/tira
   do dock (✓ = já está no dock).
 - **Home**: volta para a aba SPFC. **Voltar**: volta para a aba SPFC (como launcher, não fecha).
@@ -162,8 +163,10 @@ Para trocar uma fonte de dados, implemente a interface (`JogosRepository`, `Font
   (mesmo launcher, nada desativado, nenhuma preferência; único pacote novo: o nosso app).
 - **MVP (1.0.x)** instalado e testado na TV: aba SPFC com dados reais da football-data.org, dock com editor,
   Explorar, Entradas/HDMI (seletor da TCL), Wi-Fi, Configurações, relógio, logo, foco/navegação por D-pad, modo offline.
-- **Fase 2 (1.1.0)**: abas Filmes e Séries (TMDB) com estado vazio explicativo.
-- Releases `1.0.0`, `1.0.1`, `1.1.0` em `releases/` com tags git; scripts `.sh` e `.ps1`; 11 testes unitários.
+- **Fase 2 (1.1.0)**: abas Filmes e Séries (TMDB) — testadas com a chave real na 1.2.0 (pôsteres carregam; clicar
+  abre o app de streaming onde o título está, ex.: Prime Video).
+- **1.2.0**: botão Programar (temporizador), testado na TV.
+- Releases `1.0.0`, `1.0.1`, `1.1.0`, `1.2.0` em `releases/` com tags git; scripts `.sh` e `.ps1`; 11 testes unitários.
 - Desempenho: abertura ~1,4–1,5 s (meta ~1,5 s); navegação fluida nos cards/dock; troca de aba sem travadas longas.
 - **Teste de reinício: OK** — ADB voltou sozinho em ~45 s, sem nova autorização.
 
@@ -173,7 +176,6 @@ Para trocar uma fonte de dados, implemente a interface (`JogosRepository`, `Font
   em football-data.org (e-mail confirmado?) ou gerar uma chave nova.
 - **Copa do Brasil, Libertadores e Sul-Americana não aparecem**: o plano gratuito da football-data só cobre o
   Brasileirão. A alternativa `FOOTBALL_API_PROVIDER=api-football` está implementada mas **não testada** (sem chave).
-- **TMDB não testada de verdade**: não havia `TMDB_API_KEY`. Coloque a chave, gere a 1.1.x e confira as abas.
 - "AO VIVO" com placar não pôde ser visto na TV (não houve jogo durante o desenvolvimento); a lógica tem teste unitário.
 - `transmissoes.json`: os 3 itens vieram da imagem de referência — confira.
 - Durante o desenvolvimento, alguém aparentemente usou a TV: o app **UniTV** foi adicionado ao dock sem ação minha.
@@ -186,6 +188,5 @@ Para trocar uma fonte de dados, implemente a interface (`JogosRepository`, `Font
 ### Próximos passos sugeridos
 1. Confirmar o reset de fábrica do seu modelo; depois rodar `.\scripts\ativar-launcher.ps1` e usar por alguns dias.
 2. Resolver a chave da football-data (ou trocar por API-Football paga, se quiser as copas).
-3. Colocar `TMDB_API_KEY`, gerar `1.1.1` e testar Filmes/Séries.
-4. Hospedar o `transmissoes.json` (ex.: um Gist) e usar `TRANSMISSOES_URL` para editar sem recompilar.
-5. Opcional: gerar um Baseline Profile com Macrobenchmark num emulador Android TV 13+ para ganhar mais alguns ms.
+3. Hospedar o `transmissoes.json` (ex.: um Gist) e usar `TRANSMISSOES_URL` para editar sem recompilar.
+4. Opcional: gerar um Baseline Profile com Macrobenchmark num emulador Android TV 13+ para ganhar mais alguns ms.
