@@ -11,6 +11,8 @@ import br.com.paravoce.launcher.data.jogos.FonteFootballData
 import br.com.paravoce.launcher.data.jogos.FonteJogos
 import br.com.paravoce.launcher.data.jogos.JogosRepository
 import br.com.paravoce.launcher.data.sistema.AtalhosSistema
+import br.com.paravoce.launcher.data.titulos.TitulosRepository
+import br.com.paravoce.launcher.data.titulos.TmdbTitulosRepository
 import br.com.paravoce.launcher.data.transmissoes.JsonTransmissoesRepository
 import br.com.paravoce.launcher.data.transmissoes.TransmissoesRepository
 import kotlinx.serialization.json.Json
@@ -43,6 +45,10 @@ class AppContainer(private val context: Context) {
 
     val jogos: JogosRepository by lazy {
         CacheJogosRepository(fonteJogos(), File(context.filesDir, "jogos-cache.json"), json)
+    }
+
+    val titulos: TitulosRepository by lazy {
+        TmdbTitulosRepository(BuildConfig.TMDB_API_KEY, { okHttp }, json, context.filesDir)
     }
 
     val transmissoes: TransmissoesRepository by lazy {

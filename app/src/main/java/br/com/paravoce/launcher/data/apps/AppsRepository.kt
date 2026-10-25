@@ -28,4 +28,7 @@ interface AppsRepository {
 
     /** Abre o app pelo nome do pacote, se estiver instalado. */
     fun abrirPacote(pacote: String): Boolean
+
+    /** Abre um link (deep link) dentro de um app específico. */
+    fun abrirLink(url: String, pacote: String): Boolean
 }

@@ -44,10 +44,10 @@ class FonteFootballData(
                 val resposta = api.partidas(chave, idTime, hoje.minusDays(1).toString(), hoje.plusDays(DIAS_A_FRENTE).toString())
                 return resposta.matches.map { it.paraJogo() }
             } catch (e: HttpException) {
-                // Chave recém-criada: a API respondeu 400 "Your API token is invalid" de forma
-                // intermitente (a mesma consulta alternava 200/400). Vale tentar de novo.
+                // Com esta chave a API responde 400 "Your API token is invalid" de forma intermitente
+                // (a mesma consulta alterna 200/400; medido em 24/10/2026: ~50% das vezes). Tentar de novo resolve.
                 if ((e.code() == 400 || e.code() >= 500) && ++tentativa < TENTATIVAS) {
-                    delay(1_500L * tentativa)
+                    delay(1_000L * tentativa)
                     continue
                 }
                 throw FonteJogosException(
@@ -67,7 +67,7 @@ class FonteFootballData(
         const val ID_SAO_PAULO = 1776L
         /** Janela de busca: cobre com folga os próximos 3 jogos. */
         const val DIAS_A_FRENTE = 45L
-        private const val TENTATIVAS = 3
+        private const val TENTATIVAS = 5
     }
 }
 

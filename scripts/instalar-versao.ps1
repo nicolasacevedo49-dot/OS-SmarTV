@@ -34,6 +34,7 @@ if (-not ($saida -match '^Success')) {
 }
 if (-not ($saida -match '^Success')) { Write-Host 'ERRO na instalação:'; $saida | ForEach-Object { Write-Host $_ }; exit 1 }
 Write-Host '[OK]  Instalado.'
+Wait-Tv | Out-Null
 
 # Abre uma vez (o app grava o perfil de otimização) e compila o NOSSO app para abrir mais rápido.
 Invoke-TvShell am start -W -n $AtividadeApp | Out-Null

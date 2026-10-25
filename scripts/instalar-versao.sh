@@ -35,6 +35,7 @@ if ! echo "$SAIDA" | grep -q "^Success"; then
 fi
 echo "$SAIDA" | grep -q "^Success" || { echo "ERRO na instalação:"; echo "$SAIDA"; exit 1; }
 echo "[OK]  Instalado."
+espera_tv
 
 # Abre uma vez (o app grava o perfil de otimização) e compila o NOSSO app para abrir mais rápido.
 tvsh am start -W -n "$ATIVIDADE_APP" >/dev/null

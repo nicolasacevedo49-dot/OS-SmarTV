@@ -3,6 +3,20 @@
 Formato: versão, data e o que mudou. Os APKs ficam em `releases/para-voce-vX.Y.Z.apk` (fora do git,
 porque embutem a chave da API) e cada versão tem uma tag `vX.Y.Z` no git.
 
+## [1.1.0] — 2026-10-24
+
+Fase 2.
+
+### Adicionado
+- Abas **Filmes** e **Séries**: títulos em alta no Brasil e disponíveis em streaming (TMDB, `TMDB_API_KEY` no
+  `local.properties`; aceita chave v3 ou token v4). Ao clicar, consulta onde assistir no Brasil e abre o primeiro app
+  instalado (YouTube já abre na busca; nos outros, um aviso diz o nome para buscar).
+- Sem chave: estado vazio explicando como configurar. Cache de 6 h e modo offline, como nos jogos.
+
+### Melhorado
+- football-data: até 5 tentativas quando a API responde o 400 intermitente ("Your API token is invalid").
+- Texto maior nos estados vazios (leitura a distância).
+
 ## [1.0.1] — 2026-10-24
 
 ### Melhorado

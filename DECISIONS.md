@@ -85,7 +85,22 @@ Medições completas em `docs/PERFORMANCE.md`. O que foi feito, em ordem de impa
 - `instalar-versao`: numa TV de fábrica (build "user") o Android **não permite instalar versão mais antiga por cima** de um app não depurável. Voltar versão exige desinstalar (perde os favoritos); se o app for o launcher ativo, o script orienta restaurar o original antes.
 - Medição: a TCL **reinicia em segundo plano o processo do último app usado** logo após um `force-stop` (e grava `persist.tcl.standby.processName`); por isso `medir-abertura` usa `am start -S`. Esse comportamento é da TV (acontece com qualquer app).
 
-## 11. Observações sobre a TV
+## 11. Fase 2 — Filmes e Séries (TMDB)
+
+- "Em alta no Brasil" = `/discover/movie` e `/discover/tv` ordenados por popularidade e filtrados por
+  **disponibilidade em streaming no Brasil** (`watch_region=BR`, assinatura/grátis/anúncios). Escolhi isso em vez de
+  `/trending` (que é global) para que todo título tenha onde ser aberto.
+- Clique: `/{movie|tv}/{id}/watch/providers` → provedores do BR (assinatura primeiro) → primeiro app **instalado**.
+  Verifiquei na TV quais apps aceitam busca por link: **só o YouTube** (`youtube.com/results?search_query=`) — ele abre
+  direto na busca. Netflix só aceita links com o ID dela (a TMDB não fornece) e Prime/Globoplay/Disney+ não têm busca
+  por link verificada; para eles o app abre na tela inicial e um aviso mostra o nome para buscar.
+- A chave pode ser a "API Key" v3 (32 caracteres, vai como `api_key=`) ou o "Read Access Token" v4 (`eyJ...`, vai no
+  cabeçalho `Authorization`). **Não havia chave da TMDB**, então a integração real **não foi testada**; a conversão do
+  JSON, a ordem dos provedores e o mapeamento provedor → app têm testes unitários, e o estado vazio foi conferido na TV.
+- Atribuição exigida pela TMDB exibida no rodapé das abas.
+- Os pôsteres usam o tamanho `w185` (o mais próximo dos ~172 px exibidos).
+
+## 12. Observações sobre a TV
 
 - O launcher Google, parado na tela, desenhou 41 frames em 15 s (95% com engasgo), usa ~76 MB de PSS + 12 MB de swap e ~2,7% de CPU. Provável causa de boa parte da lentidão.
 - A loja da TCL (`com.tcl.appmarket2`) registra no log que envia a um servidor da TCL cada app instalado (inclusive este). É comportamento da TV, não do nosso app.

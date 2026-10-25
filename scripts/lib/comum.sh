@@ -55,6 +55,16 @@ conecta_tv() {
   fi
 }
 
+# Espera a conexão voltar (o ADB por Wi-Fi às vezes cai alguns segundos, ex.: logo após instalar).
+espera_tv() {
+  local i
+  for i in $(seq 1 15); do
+    conecta_tv >/dev/null 2>&1 && return 0
+    sleep 2
+  done
+  conecta_tv
+}
+
 # Componente (pacote/atividade) que responde ao botão HOME agora.
 launcher_ativo() {
   tvsh cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -n 1

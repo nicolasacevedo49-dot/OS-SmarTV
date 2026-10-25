@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import br.com.paravoce.launcher.ui.tema.Textos
 
@@ -19,12 +20,15 @@ import br.com.paravoce.launcher.ui.tema.Textos
 fun EstadoVazio(titulo: String, texto: String, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
-            Modifier.widthIn(max = 520.dp).padding(bottom = 24.dp),
+            Modifier.widthIn(max = 720.dp).padding(bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(titulo, style = Textos.LegendaTitulo.copy(textAlign = TextAlign.Center))
-            Text(texto, style = Textos.LegendaSub.copy(textAlign = TextAlign.Center))
+            // Letras maiores que as legendas: é texto para ler do sofá.
+            Text(titulo, style = Textos.LegendaTitulo.copy(fontSize = 20.sp, textAlign = TextAlign.Center))
+            if (texto.isNotBlank()) {
+                Text(texto, style = Textos.LegendaSub.copy(fontSize = 14.sp, lineHeight = 21.sp, textAlign = TextAlign.Center))
+            }
         }
     }
 }

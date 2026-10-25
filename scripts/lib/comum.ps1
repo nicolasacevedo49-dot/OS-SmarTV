@@ -55,6 +55,15 @@ function Connect-Tv {
     return $true
 }
 
+# Espera a conexão voltar (o ADB por Wi-Fi às vezes cai alguns segundos, ex.: logo após instalar).
+function Wait-Tv {
+    for ($i = 0; $i -lt 15; $i++) {
+        if (Connect-Tv 6>$null) { return $true }
+        Start-Sleep -Seconds 2
+    }
+    return (Connect-Tv)
+}
+
 # Componente (pacote/atividade) que responde ao botão HOME agora.
 function Get-LauncherAtivo {
     Invoke-TvShell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | Select-Object -Last 1

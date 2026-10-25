@@ -28,6 +28,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import br.com.paravoce.launcher.MarcadorInicio
 import br.com.paravoce.launcher.data.jogos.OrigemJogos
+import br.com.paravoce.launcher.data.titulos.TipoTitulo
+import br.com.paravoce.launcher.ui.titulos.AbaTitulos
 import br.com.paravoce.launcher.ui.comum.LocalFocavel
 import br.com.paravoce.launcher.ui.dock.Dock
 import br.com.paravoce.launcher.ui.dock.EditorFavoritos
@@ -133,8 +135,8 @@ fun TelaInicial(vm: InicioViewModel, ehLauncherPadrao: () -> Boolean, sair: () -
                     val apps by vm.apps.collectAsStateWithLifecycle()
                     AbaExplorar(apps, vm::abrirApp, focoAbaAtual)
                 }
-                AbaMantida(aba == Aba.FILMES) { EstadoVazio("Filmes em alta no Brasil", "Em breve.") }
-                AbaMantida(aba == Aba.SERIES) { EstadoVazio("Séries em alta no Brasil", "Em breve.") }
+                AbaMantida(aba == Aba.FILMES) { AbaDeTitulos(vm, TipoTitulo.FILME, focoAbaAtual) }
+                AbaMantida(aba == Aba.SERIES) { AbaDeTitulos(vm, TipoTitulo.SERIE, focoAbaAtual) }
             }
             Dock(favoritos, vm::abrirApp, { vm.editarFavoritos(true) }, focoLapis = focoLapis)
         }
@@ -154,6 +156,15 @@ private fun AbaMantida(visivel: Boolean, montarAntes: Boolean = false, conteudo:
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (visivel) 1f else 0f }) {
         CompositionLocalProvider(LocalFocavel provides visivel) { conteudo() }
     }
+}
+
+/** Carrega (ou revalida o cache) toda vez que a aba fica visível. */
+@Composable
+private fun AbaDeTitulos(vm: InicioViewModel, tipo: TipoTitulo, focoAbas: FocusRequester) {
+    val visivel = LocalFocavel.current
+    LaunchedEffect(visivel) { if (visivel) vm.carregarTitulos(tipo) }
+    val estado by vm.titulos(tipo).collectAsStateWithLifecycle()
+    AbaTitulos(tipo, estado, vm::abrirTitulo, focoAbas)
 }
 
 /** O alvo pode ainda não estar na tela (troca de aba); tenta por alguns frames. */

@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.util.Log
 import android.util.LruCache
 import androidx.compose.ui.graphics.asImageBitmap
@@ -188,6 +189,11 @@ class PackageManagerAppsRepository(
             ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
             ?: return false
         return iniciar(intent)
+    }
+
+    override fun abrirLink(url: String, pacote: String): Boolean {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(pacote).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return intent.resolveActivity(pm) != null && iniciar(intent)
     }
 
     private fun iniciar(intent: Intent): Boolean = try {

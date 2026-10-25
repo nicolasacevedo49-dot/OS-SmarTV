@@ -11,6 +11,9 @@ import br.com.paravoce.launcher.data.apps.AppInfo
 import br.com.paravoce.launcher.data.jogos.Jogo
 import br.com.paravoce.launcher.data.jogos.OrigemJogos
 import br.com.paravoce.launcher.data.sistema.AppsDeTransmissao
+import br.com.paravoce.launcher.data.titulos.TipoTitulo
+import br.com.paravoce.launcher.data.titulos.Titulo
+import br.com.paravoce.launcher.data.titulos.TitulosException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,10 +26,19 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.net.URLEncoder
 
 enum class Aba(val titulo: String) { SPFC("SPFC"), EXPLORAR("Explorar"), FILMES("Filmes"), SERIES("Séries") }
 
 data class JogoNaTela(val jogo: Jogo, val canais: List<String>)
+
+sealed interface EstadoTitulos {
+    data object Carregando : EstadoTitulos
+    /** Sem TMDB_API_KEY: a tela explica como configurar. */
+    data object SemChave : EstadoTitulos
+    data class Erro(val mensagem: String) : EstadoTitulos
+    data class Pronto(val titulos: List<Titulo>, val aviso: String?) : EstadoTitulos
+}
 
 sealed interface EstadoJogos {
     data object Carregando : EstadoJogos
@@ -65,6 +77,9 @@ class InicioViewModel(private val c: AppContainer) : ViewModel() {
     private val _voltarAoInicio = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     /** Emite quando o botão Home é apertado com o app já aberto (foco volta ao destaque). */
     val voltarAoInicio: SharedFlow<Unit> = _voltarAoInicio
+
+    private val _titulos = TipoTitulo.entries.associateWith { MutableStateFlow<EstadoTitulos>(EstadoTitulos.Carregando) }
+    fun titulos(tipo: TipoTitulo): StateFlow<EstadoTitulos> = _titulos.getValue(tipo).asStateFlow()
 
     private val _mensagens = MutableSharedFlow<String>(extraBufferCapacity = 2)
     val mensagens: SharedFlow<String> = _mensagens
@@ -122,6 +137,57 @@ class InicioViewModel(private val c: AppContainer) : ViewModel() {
 
     fun abrirConfiguracoes() {
         if (!c.atalhos.abrirConfiguracoes()) _mensagens.tryEmit("Configurações indisponíveis")
+    }
+
+    // ---- Filmes e séries (TMDB) ----
+
+    /** Chamado quando a aba fica visível; o repositório usa o cache se ainda estiver válido. */
+    fun carregarTitulos(tipo: TipoTitulo) {
+        val estado = _titulos.getValue(tipo)
+        if (!c.titulos.configurado) {
+            estado.value = EstadoTitulos.SemChave
+            return
+        }
+        viewModelScope.launch {
+            try {
+                val r = c.titulos.emAlta(tipo)
+                estado.value = EstadoTitulos.Pronto(r.titulos, r.aviso)
+            } catch (e: TitulosException) {
+                if (estado.value !is EstadoTitulos.Pronto) estado.value = EstadoTitulos.Erro(e.message ?: "erro desconhecido")
+            }
+        }
+    }
+
+    /**
+     * Abre o primeiro app instalado onde o título está disponível no Brasil. Só o YouTube aceita
+     * abrir já na busca; nos outros (Netflix, Prime...) abrimos o app e avisamos o nome para buscar.
+     */
+    fun abrirTitulo(titulo: Titulo) {
+        viewModelScope.launch {
+            val provedores = try {
+                c.titulos.ondeAssistir(titulo)
+            } catch (e: TitulosException) {
+                _mensagens.tryEmit("Não deu para ver onde assistir: ${e.message}")
+                return@launch
+            }
+            if (provedores.isEmpty()) {
+                _mensagens.tryEmit("“${titulo.nome}” não está em streaming no Brasil agora")
+                return@launch
+            }
+            val instalados = apps.value.map { it.pacote }.toSet()
+            for (p in provedores) {
+                val pacote = AppsDeTransmissao.pacotesPara(listOf(p.nome)).firstOrNull { it in instalados } ?: continue
+                if (pacote == AppsDeTransmissao.YOUTUBE) {
+                    val busca = "https://www.youtube.com/results?search_query=" + URLEncoder.encode(titulo.nome, "UTF-8")
+                    if (c.apps.abrirLink(busca, pacote)) return@launch
+                }
+                if (c.apps.abrirPacote(pacote)) {
+                    _mensagens.tryEmit("${p.nome}: busque por “${titulo.nome}”")
+                    return@launch
+                }
+            }
+            _mensagens.tryEmit("Disponível em ${provedores.take(3).joinToString { it.nome }} (app não instalado)")
+        }
     }
 
     // ---- Edição do dock ----
