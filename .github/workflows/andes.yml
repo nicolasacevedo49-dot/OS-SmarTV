@@ -1,0 +1,32 @@
+name: Inicio Andes para Android TV
+on:
+  push:
+    paths: ['andes/**', '.github/workflows/andes.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar y verificar el APK
+        working-directory: andes
+        run: |
+          set -eu
+          sdk="$ANDROID_HOME/platforms/android-35/android.jar"
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir -p classes dex
+          javac --release 8 -encoding UTF-8 -classpath "$sdk" -d classes Inicio.java
+          jar cf clases.jar -C classes .
+          "$bt/d8" --min-api 28 --lib "$sdk" --output dex clases.jar
+          "$bt/aapt2" link -o base.apk -I "$sdk" --manifest AndroidManifest.xml
+          (cd dex && zip -q ../base.apk classes.dex)
+          "$bt/zipalign" -f 4 base.apk aligned.apk
+          keytool -genkeypair -keystore prueba.jks -storepass android -keypass android -alias prueba -dname CN=InicioAndes -keyalg RSA -validity 3650
+          "$bt/apksigner" sign --ks prueba.jks --ks-pass pass:android --out Inicio-Andes.apk aligned.apk
+          "$bt/apksigner" verify Inicio-Andes.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Inicio-Andes-TCL
+          path: andes/Inicio-Andes.apk
