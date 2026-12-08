@@ -16,6 +16,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Usar la réplica de Maven Central de Google
+        run: sed -i '/mavenCentral()/i\            maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }' settings.gradle.kts
       - run: bash gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
